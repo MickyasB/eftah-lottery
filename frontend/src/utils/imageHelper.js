@@ -24,6 +24,9 @@ function normalizeUrl(raw) {
   if (!raw || typeof raw !== 'string') return null;
   let clean = raw.trim();
   if (!clean || clean.startsWith('blob:')) return null;
+  if (clean.startsWith('/prizes/')) {
+    return clean; // prize photos bundled with the app
+  }
   if (clean.startsWith('/uploads/')) {
     clean = `${API_BASE_URL}${clean}`;
   }

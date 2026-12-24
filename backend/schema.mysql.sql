@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS lottery_tickets (
 
 CREATE TABLE IF NOT EXISTS app_settings (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  cbe_account VARCHAR(100) DEFAULT '1000324769769',
+  cbe_account VARCHAR(100) DEFAULT '1000823098597',
   cbe_holder VARCHAR(255) DEFAULT 'ኪሮስ ሀይለስላሴ',
   telebirr_number VARCHAR(50) DEFAULT '0964242412',
   telebirr_holder VARCHAR(255) DEFAULT 'ኪሮስ ሀይለስላሴ'

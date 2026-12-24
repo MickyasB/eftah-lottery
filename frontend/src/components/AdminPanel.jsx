@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import MediaUpload from './MediaUpload';
 import { apiRequest, subscribeToSync, getEventsUrl, resolveAssetUrl } from '../services/api';
 import { getCoverImage } from '../utils/imageHelper';
+import { VerdictBadge } from './TicketCheckoutModal';
+import { mekelleRewards, MEKELLE_DRAW } from '../utils/eftahPrizes';
 
 function exportToCSV(filename, rows) {
   if (!rows || !rows.length) return alert('No data available to export.');
@@ -210,6 +212,18 @@ function OrdersVerificationTab({ adminId }) {
     }
   };
 
+  const handleRecheck = async (id) => {
+    setActioningId(id);
+    try {
+      await apiRequest(`/api/admin/orders/${id}/recheck`, { method: 'POST', body: JSON.stringify({}) });
+      fetchOrders();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setActioningId(null);
+    }
+  };
+
   // Date boundaries
   const now = new Date();
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -368,12 +382,33 @@ function OrdersVerificationTab({ adminId }) {
                         </a>
                       )}
                     </p>
-                    <p className="text-[10px] text-[#64748B]">Submitted: {new Date(o.created_at).toLocaleString()}</p>
+                    <p className="text-[10px] text-[#64748B]">Submitted: {new Date(o.created_at).toLocaleString()}{o.source === 'telegram' ? ' · via Telegram' : ''}</p>
+
+                    {o.verification && (
+                      <div className="mt-1.5 bg-[#F8FBFF] border border-[#DBEAFE] rounded-xl px-3 py-2 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">Receipt auto-check</span>
+                          <VerdictBadge verdict={o.verification.verdict} t={(k) => ({ vVerified: 'Confirmed with bank', vMatched: 'Receipt matches', vNeedsReview: 'Needs review', vMismatch: 'Mismatch', vDuplicate: 'Duplicate', vUnreadable: 'Unreadable' }[k] || k)} />
+                        </div>
+                        <p className="text-[11px] text-[#334155]">
+                          Read: <strong>{o.verification.amount_read != null ? `ETB ${o.verification.amount_read}` : '—'}</strong>
+                          {' · '}Receiver: <strong>{o.verification.receiver_ok === true ? 'OK' : o.verification.receiver_ok === false ? 'WRONG' : '?'}</strong>
+                          {' · '}Ref: <strong className="font-mono">{o.verification.reference || '—'}</strong>
+                          {' · '}Bank: <strong>{o.verification.online?.found ? 'confirmed' : o.verification.online?.checked ? 'not found' : 'not reached'}</strong>
+                        </p>
+                        {(o.verification.notes || []).map((n, i) => <p key={i} className="text-[11px] text-[#B45309]">• {n}</p>)}
+                      </div>
+                    )}
 
                     {o.proof_image && (
-                      <a href={resolveAssetUrl(o.proof_image)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-[#0284C7] mt-1 hover:underline">
-                        <span className="material-symbols-outlined text-sm">image</span> View Payment Receipt
-                      </a>
+                      <div className="flex items-center gap-3 mt-1">
+                        <a href={resolveAssetUrl(o.proof_image)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-[#0284C7] hover:underline">
+                          <span className="material-symbols-outlined text-sm">image</span> View Payment Receipt
+                        </a>
+                        <button type="button" onClick={() => handleRecheck(o.id)} disabled={actioningId === o.id} className="inline-flex items-center gap-1 text-xs font-bold text-[#0369A1] hover:underline disabled:opacity-50">
+                          <span className="material-symbols-outlined text-sm">document_scanner</span> Re-check receipt
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -496,6 +531,18 @@ function PostLotteryTab({ adminId, onRefresh }) {
   ];
 
   const applyDrawTemplate = (type) => {
+    if (type === 'mekelle') {
+      // Ticket price, ticket count and draw date stay as you enter them
+      setForm(f => ({
+        ...f,
+        category: MEKELLE_DRAW.category,
+        title: MEKELLE_DRAW.title,
+        description: MEKELLE_DRAW.description
+      }));
+      setRewards(mekelleRewards());
+      setMediaUrls(MEKELLE_DRAW.media_urls);
+      return;
+    }
     if (type === 'home') {
       setForm(f => ({
         ...f,
@@ -636,6 +683,14 @@ function PostLotteryTab({ adminId, onRefresh }) {
         <div className="flex flex-col gap-2">
           <label className="text-xs font-extrabold uppercase tracking-wider text-[#475569]">Quick Draw Presets</label>
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => applyDrawTemplate('mekelle')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold"
+            >
+              <span className="material-symbols-outlined text-sm">emoji_events</span>
+              ኤፍታህ መቐለ — 40 ሽልማታት
+            </button>
             <button
               type="button"
               onClick={() => applyDrawTemplate('cash')}
@@ -1273,12 +1328,20 @@ function UsersTab({ adminId }) {
 // ─── Tab 5: Payment Accounts & Admin Credentials Settings ─────────────────────
 function SettingsTab({ adminUser, onCredsUpdated }) {
   const [paymentSettings, setPaymentSettings] = useState({
-    cbe_account: '1000324769769',
+    cbe_account: '1000823098597',
     cbe_holder: 'ኪሮስ ሀይለስላሴ',
     telebirr_number: '0964242412',
-    telebirr_holder: 'ኪሮስ ሀይለስላሴ'
+    telebirr_holder: 'ኪሮስ ሀይለስላሴ',
+    telegram_phone: '0964242412',
+    telegram_bot_username: '',
+    apk_url: 'https://drawdrop-raffle.web.app/eftah-online-etsa.apk',
+    play_store_url: '',
+    receiver_keywords: 'KIROS,ኪሮስ',
+    auto_approve_verified: 1,
+    auto_approve_matched: 0
   });
   const [payMsg, setPayMsg] = useState(null);
+  const [botStatus, setBotStatus] = useState(null);
 
   const [creds, setCreds] = useState({
     username: adminUser.username,
@@ -1288,7 +1351,8 @@ function SettingsTab({ adminUser, onCredsUpdated }) {
   const [credMsg, setCredMsg] = useState(null);
 
   useEffect(() => {
-    apiRequest('/api/settings').then(res => { if (res?.cbe_account) setPaymentSettings(res); }).catch(() => {});
+    apiRequest('/api/settings').then(res => { if (res?.cbe_account) setPaymentSettings(p => ({ ...p, ...res })); }).catch(() => {});
+    apiRequest('/api/telegram/status').then(setBotStatus).catch(() => {});
   }, []);
 
   const savePayments = async (e) => {
@@ -1354,9 +1418,88 @@ function SettingsTab({ adminUser, onCredsUpdated }) {
               className="mt-1 w-full px-4 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F8FBFF] text-sm font-semibold"
             />
           </div>
+
+          <div className="pt-2 border-t border-[#DBEAFE] flex items-center gap-2">
+            <span className="material-symbols-outlined text-[#229ED9]">send</span>
+            <h4 className="font-black text-sm text-[#0F172A]">Telegram, app link &amp; receipt auto-check</h4>
+            {botStatus && (
+              <span className={`ml-auto text-[10px] font-black px-2 py-0.5 rounded-md ${botStatus.enabled ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEF3C7] text-[#B45309]'}`}>
+                Bot {botStatus.enabled ? 'running' : 'off (set TELEGRAM_BOT_TOKEN)'}
+              </span>
+            )}
+          </div>
+          <div>
+            <label className="text-xs font-bold text-[#334155]">Telegram phone for receipts</label>
+            <input
+              value={paymentSettings.telegram_phone || ''}
+              onChange={e => setPaymentSettings(p => ({ ...p, telegram_phone: e.target.value }))}
+              placeholder=""
+              className="mt-1 w-full px-4 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F8FBFF] text-sm font-mono font-bold"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-bold text-[#334155]">Telegram bot username (optional)</label>
+            <input
+              value={paymentSettings.telegram_bot_username || ''}
+              onChange={e => setPaymentSettings(p => ({ ...p, telegram_bot_username: e.target.value }))}
+              placeholder="EftahDrawBot"
+              className="mt-1 w-full px-4 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F8FBFF] text-sm font-mono font-bold"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-bold text-[#334155]">App download link (APK)</label>
+            <input
+              value={paymentSettings.apk_url || ''}
+              onChange={e => setPaymentSettings(p => ({ ...p, apk_url: e.target.value }))}
+              placeholder=""
+              className="mt-1 w-full px-4 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F8FBFF] text-sm font-semibold"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-bold text-[#334155]">Play Store link (optional)</label>
+            <input
+              value={paymentSettings.play_store_url || ''}
+              onChange={e => setPaymentSettings(p => ({ ...p, play_store_url: e.target.value }))}
+              placeholder="https://play.google.com/store/apps/details?id=..."
+              className="mt-1 w-full px-4 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F8FBFF] text-sm font-semibold"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-bold text-[#334155]">Receiver name words to look for on receipts (comma separated)</label>
+            <input
+              value={paymentSettings.receiver_keywords || ''}
+              onChange={e => setPaymentSettings(p => ({ ...p, receiver_keywords: e.target.value }))}
+              placeholder="KIROS,ኪሮስ"
+              className="mt-1 w-full px-4 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F8FBFF] text-sm font-semibold"
+            />
+          </div>
+          <label className="flex items-start gap-3 bg-[#F8FBFF] border border-[#DBEAFE] rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(Number(paymentSettings.auto_approve_verified))}
+              onChange={e => setPaymentSettings(p => ({ ...p, auto_approve_verified: e.target.checked ? 1 : 0 }))}
+              className="mt-0.5 w-4 h-4 accent-[#0284C7]"
+            />
+            <span>
+              <span className="block text-xs font-bold text-[#0F172A]">Auto-confirm when the bank confirms the receipt</span>
+              <span className="block text-[11px] text-[#64748B]">The CBE / Telebirr receipt page shows the right receiver and amount.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 bg-[#F8FBFF] border border-[#DBEAFE] rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(Number(paymentSettings.auto_approve_matched))}
+              onChange={e => setPaymentSettings(p => ({ ...p, auto_approve_matched: e.target.checked ? 1 : 0 }))}
+              className="mt-0.5 w-4 h-4 accent-[#0284C7]"
+            />
+            <span>
+              <span className="block text-xs font-bold text-[#0F172A]">Auto-confirm when the screenshot matches</span>
+              <span className="block text-[11px] text-[#64748B]">Only the screenshot is read (no bank check). Faster, but an edited screenshot could pass.</span>
+            </span>
+          </label>
         </div>
         <button type="submit" className="w-full py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-xs uppercase tracking-wider rounded-xl">
-          Save Receiving Accounts
+          Save Settings
         </button>
       </form>
 

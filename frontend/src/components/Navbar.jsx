@@ -135,6 +135,17 @@ export default function Navbar({
               >
                 አማ
               </button>
+              <button
+                type="button"
+                onClick={() => onToggleLang && onToggleLang('ti')}
+                className={`px-2 py-1 rounded-lg text-[11px] font-extrabold transition-all ${
+                  lang === 'ti'
+                    ? 'bg-[#0284C7] text-white shadow-sm'
+                    : 'text-[#64748B] hover:text-[#0C4A6E]'
+                }`}
+              >
+                ትግ
+              </button>
             </div>
 
             {/* Light / Dark Theme Toggle */}

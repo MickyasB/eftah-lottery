@@ -31,7 +31,7 @@ export default function App() {
   const [isAdminAuthOpen, setIsAdminAuthOpen] = useState(false);
 
   const [lang, setLang] = useState(() => {
-    try { return localStorage.getItem('eftah_lang') || 'en'; } catch { return 'en'; }
+    try { return localStorage.getItem('eftah_lang') || 'ti'; } catch { return 'ti'; }
   });
   const handleToggleLang = (newLang) => {
     setLang(newLang);

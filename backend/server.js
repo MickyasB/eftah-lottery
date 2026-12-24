@@ -7,6 +7,8 @@ const multer = require('multer');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('./db');
+const payments = require('./payments');
+const telegramBot = require('./telegramBot');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config();
 
@@ -341,22 +343,27 @@ app.post('/api/orders/checkout', authenticateUser, async (req, res) => {
   if (ticket_numbers.length > 25) {
     return res.status(400).json({ error: 'Maximum 25 tickets per checkout order.' });
   }
-  if (!reference_number || !reference_number.toString().trim()) {
-    return res.status(400).json({ error: 'Transaction reference number is required.' });
+  const typedRef = (reference_number || '').toString().trim();
+  if (!typedRef && !proof_image) {
+    return res.status(400).json({ error: 'Enter the transaction reference number or upload the receipt screenshot.' });
   }
 
-  const cleanMethod = (payment_method || 'telebirr').toLowerCase();
+  const cleanMethod = (payment_method || 'cbe').toLowerCase();
   if (!['telebirr', 'cbe'].includes(cleanMethod)) {
     return res.status(400).json({ error: 'Payment method must be Telebirr or CBE.' });
   }
 
   try {
-    const order = await db.createTicketOrderWithTickets({
+    if (typedRef) {
+      const used = await db.findOrdersUsingProof({ reference: typedRef });
+      if (used.length) return res.status(409).json({ error: 'This transaction reference was already used for another ticket order.' });
+    }
+    let order = await db.createTicketOrderWithTickets({
       lotteryId: lottery_id,
       userId: req.user.id,
       ticketNumbers: ticket_numbers,
       paymentMethod: cleanMethod,
-      referenceNumber: reference_number,
+      referenceNumber: typedRef || payments.placeholderRef('RCPT'),
       proofImage: proof_image || null
     });
 
@@ -375,14 +382,50 @@ app.post('/api/orders/checkout', authenticateUser, async (req, res) => {
       total_amount: order.total_amount
     });
 
+    // Read the receipt right away and answer the customer
+    const check = await payments.verifyWithTimeout(order.id);
+    if (check) order = check.order;
+
     res.status(201).json({
       success: true,
-      message: 'Tickets reserved and payment submitted for Admin verification.',
-      order
+      message: check?.approved
+        ? 'Payment confirmed automatically. Your tickets are confirmed!'
+        : 'Tickets reserved and payment submitted for verification.',
+      order,
+      verification: check?.verification || null,
+      approved: Boolean(check?.approved),
+      rejected: Boolean(check?.rejected),
+      reply: check?.message || null
     });
   } catch (err) {
     const status = err.message.includes('reserved') || err.message.includes('sold') ? 409 : 400;
     res.status(status).json({ error: err.message });
+  }
+});
+
+// Attach / replace the receipt of a pending order and check it again
+app.post('/api/orders/:id/receipt', authenticateUser, async (req, res) => {
+  try {
+    const order = await db.getOrderById(req.params.id);
+    if (!order || order.user_id !== req.user.id) return res.status(404).json({ error: 'Order not found.' });
+    if (order.status !== 'pending') return res.status(400).json({ error: `Order is already ${order.status}.` });
+    const { proof_image, reference_number } = req.body || {};
+    if (!proof_image && !reference_number) return res.status(400).json({ error: 'Upload the receipt screenshot or enter the reference number.' });
+    await db.updateOrderFields(order.id, {
+      proof_image: proof_image || undefined,
+      reference_number: reference_number ? String(reference_number).trim() : undefined
+    });
+    const check = await payments.verifyWithTimeout(order.id);
+    res.json({
+      success: true,
+      order: check ? check.order : await db.getOrderById(order.id),
+      verification: check?.verification || null,
+      approved: Boolean(check?.approved),
+      rejected: Boolean(check?.rejected),
+      reply: check?.message || null
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 
@@ -449,6 +492,7 @@ async function executeLotteryDraw(lotteryId) {
       total_tickets: lottery.total_tickets,
       winners
     });
+    telegramBot.notifyWinners(lottery, winners).catch(() => {});
 
     return updatedLottery;
   } finally {
@@ -576,20 +620,39 @@ app.get('/api/admin/orders', authenticateUser, requireAdmin, async (req, res) =>
   }
 });
 
+// ─── Shared approve / reject flows (admin panel, receipt auto-check, Telegram) ─
+async function approveOrderFlow(orderId, adminNote, actor = 'Admin') {
+  const order = await db.approveOrder(orderId, adminNote);
+  await db.logActivity(null, actor, 'order_approved', `Approved order #${order.id} (ETB ${order.total_amount}, Ref: ${order.reference_number})`);
+  broadcastEvent('order_approved', { order_id: order.id, lottery_id: order.lottery_id, user_id: order.user_id });
+
+  db.getOrderById(order.id).then(full => full && telegramBot.notifyCustomer(full, 'approved')).catch(() => {});
+
+  // Auto-trigger computerized winning spin draw if all tickets in the lottery are now confirmed sold
+  let autoDrawnLottery = null;
+  const updatedLot = await db.getLotteryById(order.lottery_id);
+  if (updatedLot && updatedLot.status === 'open' && updatedLot.confirmed_count >= updatedLot.total_tickets && updatedLot.total_tickets > 0) {
+    autoDrawnLottery = await executeLotteryDraw(updatedLot.id);
+  }
+  return { order, autoDrawnLottery };
+}
+
+async function rejectOrderFlow(orderId, adminNote, actor = 'Admin') {
+  const order = await db.rejectOrder(orderId, adminNote);
+  await db.logActivity(null, actor, 'order_rejected', `Rejected order #${order.id} and released tickets (Ref: ${order.reference_number})`);
+  broadcastEvent('order_rejected', { order_id: order.id, lottery_id: order.lottery_id, user_id: order.user_id });
+  db.getOrderById(order.id).then(full => full && telegramBot.notifyCustomer(full, 'rejected')).catch(() => {});
+  return order;
+}
+
+payments.hooks.approveOrder = approveOrderFlow;
+payments.hooks.rejectOrder = rejectOrderFlow;
+payments.hooks.notifyAdmins = (info) => telegramBot.notifyAdmins(info);
+
 app.put('/api/admin/orders/:id/approve', authenticateUser, requireAdmin, async (req, res) => {
   const { admin_note } = req.body;
   try {
-    const order = await db.approveOrder(req.params.id, admin_note);
-    await db.logActivity(req.user.id, req.user.username, 'order_approved', `Approved order #${order.id} (ETB ${order.total_amount}, Ref: ${order.reference_number})`);
-    broadcastEvent('order_approved', { order_id: order.id, lottery_id: order.lottery_id, user_id: order.user_id });
-
-    // Auto-trigger computerized winning spin draw if all tickets in the lottery are now confirmed sold
-    let autoDrawnLottery = null;
-    const updatedLot = await db.getLotteryById(order.lottery_id);
-    if (updatedLot && updatedLot.status === 'open' && updatedLot.confirmed_count >= updatedLot.total_tickets && updatedLot.total_tickets > 0) {
-      autoDrawnLottery = await executeLotteryDraw(updatedLot.id);
-    }
-
+    const { autoDrawnLottery } = await approveOrderFlow(req.params.id, admin_note, req.user.username);
     res.json({
       success: true,
       auto_drawn: Boolean(autoDrawnLottery),
@@ -606,10 +669,18 @@ app.put('/api/admin/orders/:id/approve', authenticateUser, requireAdmin, async (
 app.put('/api/admin/orders/:id/reject', authenticateUser, requireAdmin, async (req, res) => {
   const { admin_note } = req.body;
   try {
-    const order = await db.rejectOrder(req.params.id, admin_note);
-    await db.logActivity(req.user.id, req.user.username, 'order_rejected', `Rejected order #${order.id} and released tickets (Ref: ${order.reference_number})`);
-    broadcastEvent('order_rejected', { order_id: order.id, lottery_id: order.lottery_id, user_id: order.user_id });
+    await rejectOrderFlow(req.params.id, admin_note, req.user.username);
     res.json({ success: true, message: 'Payment rejected and ticket numbers released back to available pool.' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Run the receipt auto-check again for an order
+app.post('/api/admin/orders/:id/recheck', authenticateUser, requireAdmin, async (req, res) => {
+  try {
+    const result = await payments.verifyOrderReceipt(req.params.id, { actor: req.user.username });
+    res.json({ success: true, ...result });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -691,6 +762,18 @@ async function runScheduledDrawWorker() {
 }
 setInterval(runScheduledDrawWorker, 3000);
 setTimeout(runScheduledDrawWorker, 2000);
+
+// ─── Telegram Bot (receipt screenshots → instant replies) ────────────────────
+telegramBot.start(app, {
+  approveOrder: approveOrderFlow,
+  rejectOrder: rejectOrderFlow,
+  log: (userId, username, type, details) => db.logActivity(userId, username, type, details).catch(() => {})
+});
+
+app.get('/api/telegram/status', async (req, res) => {
+  const settings = await db.getSettings().catch(() => ({}));
+  res.json({ enabled: telegramBot.enabled(), bot_username: settings.telegram_bot_username || '', phone: settings.telegram_phone || '' });
+});
 
 // ─── SPA Fallback ────────────────────────────────────────────────────────────
 app.get('*', (req, res, next) => {

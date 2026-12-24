@@ -9,6 +9,7 @@ yarn-error.log*
 backend/.env
 backend/data/store.json
 backend/data/.jwt_secret
+backend/data/ocr-cache/
 backend/uploads/*
 !backend/uploads/.gitkeep
 
