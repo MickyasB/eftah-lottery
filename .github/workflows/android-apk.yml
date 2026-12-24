@@ -32,19 +32,18 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
-
       - name: Build web app
         working-directory: frontend
         run: |
           npm ci
-          echo "Server address: ${API_URL:-'(not set: app will ask for nothing and use the built-in default)'}"
+          echo "Server address: ${API_URL:-not set, using the default in src/services/api.js}"
           VITE_API_URL="$API_URL" npx vite build
           npx cap sync android
 
       - name: Build APK
         working-directory: frontend/android
         run: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/out"
