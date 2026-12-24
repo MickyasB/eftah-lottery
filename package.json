@@ -2,13 +2,24 @@
   "name": "eftah-lottery",
   "version": "1.0.0",
   "private": true,
-  "description": "ኤፍታህ Lottery — Full-stack lottery web platform with MySQL/PostgreSQL, JWT auth, Telebirr & CBE verification, and Android APK.",
+  "description": "ኤፍታህ Lottery — Full-stack Express + React lottery platform with MySQL/PostgreSQL, JWT auth, Telebirr & CBE verification, and computerized draw spin.",
+  "main": "server.js",
+  "type": "commonjs",
   "scripts": {
-    "start": "node backend/server.js",
-    "install:backend": "cd backend && npm install",
-    "install:frontend": "cd frontend && npm install",
-    "build:web": "cd frontend && npm install && npm run build",
-    "build:cpanel": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process'); cp.execSync('npm run build',{cwd:path.join(process.cwd(),'frontend'),stdio:'inherit'}); fs.cpSync(path.join(process.cwd(),'frontend','dist'),path.join(process.cwd(),'backend','public'),{recursive:true,force:true}); console.log('Synced frontend/dist -> backend/public');\""
+    "start": "node server.js",
+    "build": "cd frontend && npm install --include=dev && npm run build && node -e \"require('fs').cpSync('dist','../backend/public',{recursive:true,force:true})\"",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "build:cpanel": "npm run build"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.2.0",
+    "mysql2": "^3.11.0",
+    "pg": "^8.13.1"
   },
   "engines": {
     "node": ">=18.0.0"

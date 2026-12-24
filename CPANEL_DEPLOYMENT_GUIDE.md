@@ -49,29 +49,30 @@ This guide walks through every step to host the **ኤፍታህ Lottery** website
 
 ---
 
-## Step 3 — Start the Website with cPanel "Setup Node.js App"
+## Step 3 — Configure the "Deploy a Node.js app" Screen in cPanel
 
-1. In cPanel, open **Setup Node.js App**.
-2. Click **Create Application** and configure:
-   - **Node.js version**: `18.x` or `20.x` (recommended `20.x`)
-   - **Application mode**: `Production`
-   - **Application root**: `eftah-lottery/backend`
-   - **Application URL**: Select your domain (e.g. `eftahlottery.com`) and leave the URI path blank (`/`) so the whole website loads at `https://yourdomain.com`.
-   - **Application startup file**: `server.js`
-3. Under **Environment Variables**, click **Add Variable** for each:
-   - `NODE_ENV` = `production`
-   - `JWT_SECRET` = *(enter a random 64-character secret string)*
-   - `DB_TYPE` = `mysql`
-   - `DB_HOST` = `localhost`
-   - `DB_PORT` = `3306`
-   - `DB_NAME` = `cpaneluser_eftah_db`
-   - `DB_USER` = `cpaneluser_eftah_user`
-   - `DB_PASSWORD` = `your_mysql_user_password`
-   - `ADMIN_DEFAULT_PASSWORD` = `ChooseAStrongAdminPassword`
-   - `SEED_SAMPLE_DATA` = `true` *(set to `false` if you want an empty lottery board)*
-4. Click **Create** (or **Save**).
-5. Click **Run NPM Install** inside the Node.js App page (installs `express`, `mysql2`, `jsonwebtoken`, `bcryptjs`, `multer`, `cors`, `dotenv`).
-6. Click **Restart** to start the live server.
+On the cPanel **"Deploy a Node.js app"** screen:
+
+- **Application path from root**: Leave **blank** (or enter `backend` — both work now because root `package.json` and `server.js` are configured as an Express app).
+- **Framework**: Will detect **Express** (or if it shows *Not detected*, that's also fine as long as the commands below are set).
+- **Node.js version**: `22` (or `20` — `>=18.0.0` is supported).
+- **Package manager**: `npm`
+- **Build command**: Leave **blank** *(because the built website is already committed inside `backend/public/` — leaving it blank makes deployment instant and avoids cPanel memory limits)*, **OR** enter `npm run build` if you want cPanel to rebuild `frontend/` from source.
+- **Startup command**: `npm run start`
+
+Click **Deploy**, then open **Environment Variables** in the app settings and add:
+- `NODE_ENV` = `production`
+- `JWT_SECRET` = *(enter a random 64-character secret string)*
+- `DB_TYPE` = `mysql`
+- `DB_HOST` = `localhost`
+- `DB_PORT` = `3306`
+- `DB_NAME` = `cpaneluser_eftah_db`
+- `DB_USER` = `cpaneluser_eftah_user`
+- `DB_PASSWORD` = `your_mysql_user_password`
+- `ADMIN_DEFAULT_PASSWORD` = `ChooseAStrongAdminPassword`
+- `SEED_SAMPLE_DATA` = `true`
+
+Restart the app once environment variables are saved!
 
 ---
 
