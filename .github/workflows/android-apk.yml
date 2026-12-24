@@ -19,7 +19,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      API_URL: ${{ github.event.inputs.api_url || vars.APK_API_URL }}
+      API_URL: ${{ github.event.inputs.api_url || vars.APK_API_URL || 'https://eftah.gymtradingplc.com' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +27,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          for u in "$API_URL/api/health" "http://91.204.209.21/api/health" "https://91.204.209.21/api/health" "http://91.204.209.21:5000/api/health" "http://91.204.209.21/"; do
+          for u in "$API_URL/api/health" "http://eftah.gymtradingplc.com/api/health" "$API_URL/api/settings" "$API_URL/"; do
             echo "== $u"
             curl -sk -m 15 -o /tmp/r.txt -w "HTTP %{http_code}  %{content_type}\n" "$u" || echo "no answer"
             head -c 300 /tmp/r.txt 2>/dev/null; echo; rm -f /tmp/r.txt
