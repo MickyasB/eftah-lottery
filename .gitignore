@@ -1,0 +1,25 @@
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment & runtime local state
+.env
+backend/.env
+backend/data/store.json
+backend/data/.jwt_secret
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Frontend dev & mobile build artifacts
+frontend/dist/
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/local.properties
+*.apk
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/eftah-icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0EA5E9" />
+    <meta name="description" content="ኤፍታህ Lottery — Transparent scheduled lottery draws with multi-tier rewards, live ticket selection, and verified Telebirr & CBE checkout." />
+    <title>ኤፍታህ Lottery | Official Ticket Platform</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #F0F7FF;
+        color: #0F172A;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+        font-family: 'Material Symbols Outlined';
+        font-style: normal;
+        display: inline-block;
+        line-height: 1;
+        text-transform: none;
+        letter-spacing: normal;
+        word-wrap: normal;
+        white-space: nowrap;
+        direction: ltr;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #E0F2FE 0%, #F0F7FF 50%, #DBEAFE 100%);
+        color: #0C4A6E;
+        z-index: 9999;
+        font-family: 'Inter', sans-serif;
+      }
+      .splash-logo {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        box-shadow: 0 12px 28px rgba(14, 165, 233, 0.28);
+        margin-bottom: 16px;
+      }
+      .splash-title {
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        margin: 0;
+        color: #0C4A6E;
+      }
+      .splash-accent { color: #0284C7; }
+      .splash-spinner {
+        margin-top: 22px;
+        width: 32px;
+        height: 32px;
+        border: 3px solid rgba(14, 165, 233, 0.2);
+        border-top-color: #0284C7;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body class="bg-[#F0F7FF] text-[#0F172A]">
+    <div id="root">
+      <div id="app-splash">
+        <img src="/eftah-icon.svg" alt="ኤፍታህ Lottery" class="splash-logo" />
+        <h1 class="splash-title">ኤፍታህ <span class="splash-accent">Lottery</span></h1>
+        <div class="splash-spinner"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

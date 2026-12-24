@@ -1,0 +1,16 @@
+{
+  "name": "eftah-lottery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ኤፍታህ Lottery — Full-stack lottery web platform with MySQL/PostgreSQL, JWT auth, Telebirr & CBE verification, and Android APK.",
+  "scripts": {
+    "start": "node backend/server.js",
+    "install:backend": "cd backend && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "build:web": "cd frontend && npm install && npm run build",
+    "build:cpanel": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process'); cp.execSync('npm run build',{cwd:path.join(process.cwd(),'frontend'),stdio:'inherit'}); fs.cpSync(path.join(process.cwd(),'frontend','dist'),path.join(process.cwd(),'backend','public'),{recursive:true,force:true}); console.log('Synced frontend/dist -> backend/public');\""
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

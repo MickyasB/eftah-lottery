@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: eftah-lottery
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: "cd frontend && npm install --include=dev && npm run build && cd ../backend && npm install && mkdir -p public && cp -r ../frontend/dist/* public/"
+    startCommand: "cd backend && node server.js"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eftah-lottery-db
+          property: connectionString
+
+databases:
+  - name: eftah-lottery-db
+    plan: free
+    databaseName: eftah_lottery_db
+    user: eftah_user

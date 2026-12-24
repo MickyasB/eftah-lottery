@@ -1,0 +1,9 @@
+{
+  "appId": "com.eftahlottery.app",
+  "appName": "ኤፍታህ Lottery",
+  "webDir": "dist",
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  }
+}

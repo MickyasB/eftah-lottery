@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── ኤፍታህ Lottery Light Blue & Sky Compatible Palette ── */
+  --color-surface:                   #FFFFFF;
+  --color-surface-dim:               #F8FBFF;
+  --color-surface-bright:            #FFFFFF;
+  --color-surface-container-low:     #F0F7FF;
+  --color-surface-container:         #E0F2FE;
+  --color-surface-container-high:    #BAE6FD;
+  --color-background:                #F0F7FF;
+
+  --color-primary:                   #0EA5E9;
+  --color-primary-hover:             #0284C7;
+  --color-primary-container:         #E0F2FE;
+  --color-on-primary:                #FFFFFF;
+  --color-on-primary-container:      #0369A1;
+
+  --color-secondary:                 #2563EB;
+  --color-on-surface:                #0F172A;
+  --color-on-surface-variant:        #475569;
+  --color-outline:                   #BAE6FD;
+  --color-outline-variant:           #DBEAFE;
+
+  --color-error:                     #DC2626;
+  --color-success:                   #059669;
+
+  --font-sans: 'Inter', sans-serif;
+  --breakpoint-xs: 24rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  background-color: #F0F7FF;
+  color: #0F172A;
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ── Deep Sky Dark Mode Overrides ── */
+html.dark body {
+  background-color: #081221 !important;
+  color: #F0F9FF !important;
+}
+
+html.dark header,
+html.dark nav.fixed,
+html.dark footer {
+  background-color: #0E1B30 !important;
+  border-color: #1E3A5F !important;
+  color: #F0F9FF !important;
+}
+
+html.dark .bg-white {
+  background-color: #102038 !important;
+  color: #F0F9FF !important;
+}
+
+html.dark .bg-\[\#F0F7FF\],
+html.dark .bg-\[\#F8FBFF\],
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#F1F5F9\] {
+  background-color: #152844 !important;
+  color: #E0F2FE !important;
+}
+
+html.dark .bg-\[\#E0F2FE\],
+html.dark .bg-\[\#F0F9FF\] {
+  background-color: #163252 !important;
+  border-color: #254E7B !important;
+}
+
+html.dark .bg-\[\#FEF9C3\],
+html.dark .bg-\[\#FFFBEB\] {
+  background-color: #2B2412 !important;
+  border-color: #5C491A !important;
+}
+
+html.dark .bg-\[\#DCFCE7\],
+html.dark .bg-\[\#ECFDF5\],
+html.dark .bg-\[\#F0FDF4\] {
+  background-color: #112A22 !important;
+  border-color: #1E4D3C !important;
+}
+
+html.dark .border-\[\#DBEAFE\],
+html.dark .border-\[\#BAE6FD\],
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#F1F5F9\] {
+  border-color: #1E3A5F !important;
+}
+
+html.dark .text-\[\#0F172A\],
+html.dark .text-\[\#0C4A6E\],
+html.dark .text-\[\#1E293B\],
+html.dark .text-\[\#334155\] {
+  color: #F0F9FF !important;
+}
+
+html.dark .text-\[\#475569\],
+html.dark .text-\[\#64748B\],
+html.dark .text-\[\#94A3B8\] {
+  color: #93C5FD !important;
+}
+
+html.dark .text-\[\#0369A1\],
+html.dark .text-\[\#0284C7\] {
+  color: #7DD3FC !important;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #0D1A2D !important;
+  color: #F0F9FF !important;
+  border-color: #26466D !important;
+}
+
+/* ── Card Hover Lift ── */
+.card-hover {
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.22s;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px -10px rgba(14, 165, 233, 0.20);
+  border-color: #38BDF8;
+}
+
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #F0F7FF; }
+::-webkit-scrollbar-thumb { background: #BAE6FD; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #38BDF8; }
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
