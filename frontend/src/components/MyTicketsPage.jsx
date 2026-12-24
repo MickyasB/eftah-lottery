@@ -2,6 +2,42 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { apiRequest } from '../services/api';
 import { getTranslation } from '../utils/translations';
 import { getCoverImage } from '../utils/imageHelper';
+import { uploadMediaFiles } from '../services/api';
+import { VerdictBadge } from './TicketCheckoutModal';
+
+function SendReceiptButton({ order, t, onDone }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const inputRef = React.useRef();
+  const pick = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const up = await uploadMediaFiles([file]);
+      const res = await apiRequest(`/api/orders/${order.id}/receipt`, { method: 'POST', body: JSON.stringify({ proof_image: up.urls[0] }) });
+      if (res.reply) setMsg(res.reply.ti);
+      if (onDone) onDone();
+    } catch (err) {
+      setMsg(err.message);
+    } finally {
+      setBusy(false);
+      e.target.value = '';
+    }
+  };
+  return (
+    <div className="flex flex-col gap-1">
+      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={pick} />
+      <button type="button" disabled={busy} onClick={() => inputRef.current && inputRef.current.click()}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] disabled:opacity-50 text-white text-xs font-bold w-fit">
+        <span className={`material-symbols-outlined text-sm ${busy ? 'animate-spin' : ''}`}>{busy ? 'progress_activity' : 'receipt_long'}</span>
+        {busy ? t('submittingLabel') : t('sendReceiptBtn')}
+      </button>
+      {msg && <p className="text-[11px] text-[#334155] whitespace-pre-line max-w-xs">{msg}</p>}
+    </div>
+  );
+}
 
 function formatDrawDate(iso) {
   if (!iso) return 'TBA';
@@ -351,6 +387,13 @@ export default function MyTicketsPage({
                           ETB {parseFloat(order.total_amount || 0).toLocaleString()}
                         </span>
                       </div>
+
+                      {order.verification?.verdict && order.status === 'pending' && (
+                        <div className="pt-1"><VerdictBadge verdict={order.verification.verdict} t={t} /></div>
+                      )}
+                      {order.status === 'pending' && (!order.verification || ['unreadable', 'needs_review', 'mismatch'].includes(order.verification.verdict)) && (
+                        <SendReceiptButton order={order} t={t} onDone={fetchMyTickets} />
+                      )}
 
                       {order.admin_note && order.status !== 'pending' && (
                         <p className="text-[11px] text-[#475569] bg-[#F8FBFF] border border-[#DBEAFE] rounded-lg px-2.5 py-1.5 inline-block mt-1">

@@ -56,92 +56,27 @@ if (
 
 // ─── Seed Data Definitions ───────────────────────────────────────────────────
 function getSeedLotteriesTemplate(now, adminId = 1, demoUserId = 2) {
+  // Sample data for a fresh install. Ticket price, ticket count and draw date are
+  // test values: set the real ones in Admin → Lotteries before selling tickets.
+  const { mekelleRewards, MEKELLE_DRAW } = require('./eftahPrizes');
   return {
     lotteries: [
       {
         id: 1,
         created_by: adminId,
-        title: 'ኤፍታህ 10,000,000 Birr Mega Draw',
-        description: 'Flagship national lottery featuring a 10,000,000 Birr cash jackpot, luxury Addis Ababa villa home, and a brand new car.',
-        category: 'cash_jackpot',
+        title: MEKELLE_DRAW.title,
+        description: MEKELLE_DRAW.description,
+        category: MEKELLE_DRAW.category,
         ticket_price: 100,
-        total_tickets: 200,
-        draw_date: new Date(now + 7 * 86400000).toISOString(),
-        rewards: [
-          { rank: 1, tier: '1st Prize', title: 'Grand Cash Jackpot', reward_value: '10,000,000 Birr' },
-          { rank: 2, tier: '2nd Prize', title: 'Modern Luxury Home', reward_value: 'Addis Villa Home' },
-          { rank: 3, tier: '3rd Prize', title: 'Brand New 2026 SUV Car', reward_value: 'Luxury Car' }
-        ],
+        total_tickets: 10000,
+        draw_date: new Date(now + 30 * 86400000).toISOString(),
+        rewards: mekelleRewards(),
         winners: [],
         status: 'open',
         drawn_at: null,
-        image_url: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1000&auto=format&fit=crop&q=80',
-        media_urls: ['https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1000&auto=format&fit=crop&q=80'],
-        created_at: new Date(now - 6 * 3600000).toISOString()
-      },
-      {
-        id: 2,
-        created_by: adminId,
-        title: 'ኤፍታህ Modern Dream Home Draw',
-        description: 'Win a fully finished modern residential home plus furnishing cash rewards. Choose your lucky numbers before the draw closes.',
-        category: 'real_estate',
-        ticket_price: 200,
-        total_tickets: 250,
-        draw_date: new Date(now + 10 * 86400000).toISOString(),
-        rewards: [
-          { rank: 1, tier: '1st Prize', title: 'Modern Family Villa Home', reward_value: 'Luxury Home' },
-          { rank: 2, tier: '2nd Prize', title: 'Home Furnishing Cash Prize', reward_value: '1,000,000 Birr' },
-          { rank: 3, tier: '3rd Prize', title: 'Cash Bonus Award', reward_value: '250,000 Birr' }
-        ],
-        winners: [],
-        status: 'open',
-        drawn_at: null,
-        image_url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1000&auto=format&fit=crop&q=80',
-        media_urls: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1000&auto=format&fit=crop&q=80'],
-        created_at: new Date(now - 1 * 86400000).toISOString()
-      },
-      {
-        id: 3,
-        created_by: adminId,
-        title: 'ኤፍታህ Brand New Car Draw',
-        description: 'Official automotive lottery draw with brand new vehicles and cash prizes. Instant Telebirr & CBE ticket verification.',
-        category: 'vehicles',
-        ticket_price: 150,
-        total_tickets: 150,
-        draw_date: new Date(now + 4 * 86400000).toISOString(),
-        rewards: [
-          { rank: 1, tier: '1st Prize', title: 'Brand New 2026 Electric SUV', reward_value: 'Luxury Car' },
-          { rank: 2, tier: '2nd Prize', title: 'Brand New Compact Sedan', reward_value: 'City Car' },
-          { rank: 3, tier: '3rd Prize', title: 'Cash & Fuel Bonus', reward_value: '200,000 Birr' }
-        ],
-        winners: [],
-        status: 'open',
-        drawn_at: null,
-        image_url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1000&auto=format&fit=crop&q=80',
-        media_urls: ['https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1000&auto=format&fit=crop&q=80'],
-        created_at: new Date(now - 2 * 86400000).toISOString()
-      },
-      {
-        id: 4,
-        created_by: adminId,
-        title: 'ኤፍታህ Heritage Car & Cash Series',
-        description: 'Completed lottery draw showcasing transparent winning ticket publication and multi-tier prize distribution.',
-        category: 'vehicles',
-        ticket_price: 50,
-        total_tickets: 60,
-        draw_date: new Date(now - 1 * 86400000).toISOString(),
-        rewards: [
-          { rank: 1, tier: '1st Prize', title: 'Executive Family Sedan Car', reward_value: 'Family Car' },
-          { rank: 2, tier: '2nd Prize', title: 'Cash Bonus Award', reward_value: '500,000 Birr' }
-        ],
-        winners: [
-          { rank: 1, tier: '1st Prize', title: 'Executive Family Sedan Car', reward_value: 'Family Car', ticket_id: 2, ticket_number: 14, user_id: demoUserId, username: 'abebe_k' }
-        ],
-        status: 'completed',
-        drawn_at: new Date(now - 23 * 3600000).toISOString(),
-        image_url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1000&auto=format&fit=crop&q=80',
-        media_urls: ['https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1000&auto=format&fit=crop&q=80'],
-        created_at: new Date(now - 5 * 86400000).toISOString()
+        image_url: MEKELLE_DRAW.media_urls[0],
+        media_urls: MEKELLE_DRAW.media_urls,
+        created_at: new Date(now - 3600000).toISOString()
       }
     ]
   };
@@ -188,79 +123,10 @@ function createInitialStore() {
       }
     ],
     lotteries,
-    ticketOrders: [
-      {
-        id: 1,
-        lottery_id: 1,
-        user_id: 2,
-        ticket_numbers: [7, 19],
-        ticket_count: 2,
-        total_amount: 200,
-        payment_method: 'telebirr',
-        reference_number: 'TRX8844221100',
-        proof_image: null,
-        status: 'approved',
-        admin_note: 'Verified Telebirr SMS transfer',
-        reviewed_at: new Date(now - 12 * 3600000).toISOString(),
-        created_at: new Date(now - 14 * 3600000).toISOString()
-      },
-      {
-        id: 2,
-        lottery_id: 2,
-        user_id: 3,
-        ticket_numbers: [25],
-        ticket_count: 1,
-        total_amount: 200,
-        payment_method: 'cbe',
-        reference_number: 'CBE9911002233',
-        proof_image: null,
-        status: 'pending',
-        admin_note: null,
-        reviewed_at: null,
-        created_at: new Date(now - 2 * 3600000).toISOString()
-      },
-      {
-        id: 3,
-        lottery_id: 4,
-        user_id: 2,
-        ticket_numbers: [5, 14],
-        ticket_count: 2,
-        total_amount: 100,
-        payment_method: 'telebirr',
-        reference_number: 'TRX7733110099',
-        proof_image: null,
-        status: 'approved',
-        admin_note: 'Verified and settled',
-        reviewed_at: new Date(now - 48 * 3600000).toISOString(),
-        created_at: new Date(now - 49 * 3600000).toISOString()
-      },
-      {
-        id: 4,
-        lottery_id: 4,
-        user_id: 3,
-        ticket_numbers: [21, 35],
-        ticket_count: 2,
-        total_amount: 100,
-        payment_method: 'cbe',
-        reference_number: 'CBE5511993322',
-        proof_image: null,
-        status: 'approved',
-        admin_note: 'Verified',
-        reviewed_at: new Date(now - 45 * 3600000).toISOString(),
-        created_at: new Date(now - 46 * 3600000).toISOString()
-      }
-    ],
-    lotteryTickets: [
-      { id: 1, lottery_id: 4, order_id: 3, user_id: 2, ticket_number: 5, status: 'confirmed', created_at: new Date(now - 49 * 3600000).toISOString() },
-      { id: 2, lottery_id: 4, order_id: 3, user_id: 2, ticket_number: 14, status: 'confirmed', created_at: new Date(now - 49 * 3600000).toISOString() },
-      { id: 3, lottery_id: 4, order_id: 4, user_id: 3, ticket_number: 21, status: 'confirmed', created_at: new Date(now - 46 * 3600000).toISOString() },
-      { id: 4, lottery_id: 4, order_id: 4, user_id: 3, ticket_number: 35, status: 'confirmed', created_at: new Date(now - 46 * 3600000).toISOString() },
-      { id: 5, lottery_id: 1, order_id: 1, user_id: 2, ticket_number: 7, status: 'confirmed', created_at: new Date(now - 14 * 3600000).toISOString() },
-      { id: 6, lottery_id: 1, order_id: 1, user_id: 2, ticket_number: 19, status: 'confirmed', created_at: new Date(now - 14 * 3600000).toISOString() },
-      { id: 7, lottery_id: 2, order_id: 2, user_id: 3, ticket_number: 25, status: 'pending_payment', created_at: new Date(now - 2 * 3600000).toISOString() }
-    ],
+    ticketOrders: [],
+    lotteryTickets: [],
     appSettings: {
-      cbe_account: '1000324769769',
+      cbe_account: '1000823098597',
       cbe_holder: 'ኪሮስ ሀይለስላሴ',
       telebirr_number: '0964242412',
       telebirr_holder: 'ኪሮስ ሀይለስላሴ'
@@ -270,9 +136,9 @@ function createInitialStore() {
     ],
     counters: {
       users: 4,
-      lotteries: 5,
-      ticketOrders: 5,
-      lotteryTickets: 8,
+      lotteries: 2,
+      ticketOrders: 1,
+      lotteryTickets: 1,
       activityLogs: 2
     }
   };
@@ -329,7 +195,7 @@ async function seedRelationalData(execFn, isMysql) {
     await execFn(
       `INSERT INTO app_settings (cbe_account, cbe_holder, telebirr_number, telebirr_holder)
        VALUES (?, ?, ?, ?)`,
-      ['1000324769769', 'ኪሮስ ሀይለስላሴ', '0964242412', 'ኪሮስ ሀይለስላሴ']
+      ['1000823098597', 'ኪሮስ ሀይለስላሴ', '0964242412', 'ኪሮስ ሀይለስላሴ']
     );
   }
 
@@ -409,6 +275,10 @@ async function init() {
           const [rows] = await conn.query(sql, params);
           return rows;
         }, true);
+        await runMigrations(async (sql, params = []) => {
+          const [rows] = await conn.query(sql, params);
+          return rows;
+        }, true);
         dbMode = 'mysql';
         console.log('Connected to MySQL/MariaDB and initialized Eftah Lottery schema.');
         return;
@@ -432,6 +302,12 @@ async function init() {
           const res = await client.query(pgSql, params);
           return res.rows;
         }, false);
+        await runMigrations(async (sql, params = []) => {
+          let i = 0;
+          const pgSql = sql.replace(/\?/g, () => `$${++i}`);
+          const res = await client.query(pgSql, params);
+          return res.rows;
+        }, false);
         dbMode = 'postgres';
         console.log('Connected to PostgreSQL and initialized Eftah Lottery schema.');
         return;
@@ -446,10 +322,10 @@ async function init() {
 
   dbMode = 'json';
   ensureStoreLoaded();
+  migrateJsonStore();
   console.log('Initialized persistent JSON store for Eftah Lottery.');
 }
 
-const initPromise = init();
 
 function getDbInfo() {
   return { mode: dbMode };
@@ -1119,6 +995,7 @@ async function getUserOrdersAndTickets(userId) {
         ...o,
         total_amount: parseFloat(o.total_amount || 0),
         ticket_numbers: ticketNums,
+        verification: typeof o.verification === 'string' ? safeJsonParse(o.verification, null) : (o.verification || null),
         tickets: orderTickets,
         lottery: formattedLot
       };
@@ -1137,6 +1014,7 @@ async function getUserOrdersAndTickets(userId) {
         ...o,
         total_amount: parseFloat(o.total_amount || 0),
         ticket_numbers: safeJsonParse(o.ticket_numbers, []),
+        verification: typeof o.verification === 'string' ? safeJsonParse(o.verification, null) : (o.verification || null),
         tickets: orderTickets,
         lottery: formattedLot
       };
@@ -1165,6 +1043,7 @@ async function getAllOrders() {
         ...o,
         total_amount: parseFloat(o.total_amount || 0),
         ticket_numbers: safeJsonParse(o.ticket_numbers, []),
+        verification: typeof o.verification === 'string' ? safeJsonParse(o.verification, null) : (o.verification || null),
         user: u || null,
         lottery: l ? { ...l, ticket_price: parseFloat(l.ticket_price || 0) } : null
       };
@@ -1181,6 +1060,7 @@ async function getAllOrders() {
         ...o,
         total_amount: parseFloat(o.total_amount || 0),
         ticket_numbers: safeJsonParse(o.ticket_numbers, []),
+        verification: typeof o.verification === 'string' ? safeJsonParse(o.verification, null) : (o.verification || null),
         user: u ? { id: u.id, username: u.username, email: u.email, phone_number: u.phone_number } : null,
         lottery: l ? { id: l.id, title: l.title, draw_date: l.draw_date, ticket_price: l.ticket_price, status: l.status } : null
       };
@@ -1279,42 +1159,33 @@ async function rejectOrder(orderId, adminNote) {
 // ─── Settings & Logs ─────────────────────────────────────────────────────────
 async function getSettings() {
   await initPromise;
-  if (dbMode === 'mysql') {
-    const [rows] = await mysqlPool.query('SELECT * FROM app_settings LIMIT 1');
-    if (rows.length) return rows[0];
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    const rows = await rq('SELECT * FROM app_settings LIMIT 1');
+    if (rows.length) return normalizeSettings(rows[0]);
+    return normalizeSettings({});
   }
-  if (dbMode === 'postgres') {
-    const { rows } = await pgPool.query('SELECT * FROM app_settings LIMIT 1');
-    if (rows.length) return rows[0];
-  }
-  return ensureStoreLoaded().appSettings;
+  return normalizeSettings(ensureStoreLoaded().appSettings);
 }
 
-async function updateSettings({ cbe_account, cbe_holder, telebirr_number, telebirr_holder }) {
+const SETTINGS_KEYS = ['cbe_account', 'cbe_holder', 'telebirr_number', 'telebirr_holder', 'telegram_phone', 'telegram_bot_username', 'apk_url', 'play_store_url', 'receiver_keywords', 'auto_approve_verified', 'auto_approve_matched'];
+
+async function updateSettings(updates = {}) {
   await initPromise;
-  if (dbMode === 'mysql') {
-    await mysqlPool.query(
-      'UPDATE app_settings SET cbe_account = ?, cbe_holder = ?, telebirr_number = ?, telebirr_holder = ?',
-      [cbe_account, cbe_holder, telebirr_number, telebirr_holder]
-    );
-    return getSettings();
+  const current = await getSettings();
+  const next = { ...current };
+  for (const k of SETTINGS_KEYS) {
+    if (updates[k] === undefined || updates[k] === null) continue;
+    if (k.startsWith('auto_approve_')) next[k] = (updates[k] === true || updates[k] === 1 || updates[k] === '1' || updates[k] === 'true') ? 1 : 0;
+    else if (String(updates[k]).trim() !== '' || ['telegram_bot_username', 'play_store_url'].includes(k)) next[k] = String(updates[k]).trim();
   }
-  if (dbMode === 'postgres') {
-    await pgPool.query(
-      'UPDATE app_settings SET cbe_account = $1, cbe_holder = $2, telebirr_number = $3, telebirr_holder = $4',
-      [cbe_account, cbe_holder, telebirr_number, telebirr_holder]
-    );
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    await rq(`UPDATE app_settings SET ${SETTINGS_KEYS.map(k => `${k} = ?`).join(', ')}`, SETTINGS_KEYS.map(k => next[k]));
     return getSettings();
   }
   const s = ensureStoreLoaded();
-  s.appSettings = {
-    cbe_account: cbe_account || s.appSettings.cbe_account,
-    cbe_holder: cbe_holder || s.appSettings.cbe_holder,
-    telebirr_number: telebirr_number || s.appSettings.telebirr_number,
-    telebirr_holder: telebirr_holder || s.appSettings.telebirr_holder
-  };
+  s.appSettings = { ...s.appSettings, ...next };
   saveStore();
-  return s.appSettings;
+  return normalizeSettings(s.appSettings);
 }
 
 async function logActivity(userId, username, type, details) {
@@ -1359,6 +1230,246 @@ async function getActivityLogs() {
   return ensureStoreLoaded().activityLogs.slice(0, 100);
 }
 
+
+// ─── Schema Migrations (receipt auto-check, Telegram, app links) ─────────────
+const OLD_DEFAULT_CBE_ACCOUNT = '1000324769769';
+const DEFAULT_SETTINGS = {
+  cbe_account: '1000823098597',
+  cbe_holder: 'ኪሮስ ሀይለስላሴ',
+  telebirr_number: '0964242412',
+  telebirr_holder: 'ኪሮስ ሀይለስላሴ',
+  telegram_phone: '0964242412',
+  telegram_bot_username: '',
+  apk_url: 'https://drawdrop-raffle.web.app/eftah-online-etsa.apk',
+  play_store_url: '',
+  receiver_keywords: 'KIROS,ኪሮስ',
+  auto_approve_verified: 1,
+  auto_approve_matched: 0
+};
+
+const MIGRATION_COLUMNS = [
+  ['users', 'telegram_chat_id', 'VARCHAR(64) NULL', 'VARCHAR(64) NULL'],
+  ['ticket_orders', 'verification', 'LONGTEXT NULL', 'TEXT NULL'],
+  ['ticket_orders', 'proof_hash', 'VARCHAR(80) NULL', 'VARCHAR(80) NULL'],
+  ['ticket_orders', 'source', "VARCHAR(20) NOT NULL DEFAULT 'app'", "VARCHAR(20) NOT NULL DEFAULT 'app'"],
+  ['ticket_orders', 'telegram_chat_id', 'VARCHAR(64) NULL', 'VARCHAR(64) NULL'],
+  ['app_settings', 'telegram_phone', "VARCHAR(50) NULL", "VARCHAR(50) NULL"],
+  ['app_settings', 'telegram_bot_username', "VARCHAR(100) NULL", "VARCHAR(100) NULL"],
+  ['app_settings', 'apk_url', 'TEXT NULL', 'TEXT NULL'],
+  ['app_settings', 'play_store_url', 'TEXT NULL', 'TEXT NULL'],
+  ['app_settings', 'receiver_keywords', 'VARCHAR(255) NULL', 'VARCHAR(255) NULL'],
+  ['app_settings', 'auto_approve_verified', 'INT NOT NULL DEFAULT 1', 'INT NOT NULL DEFAULT 1'],
+  ['app_settings', 'auto_approve_matched', 'INT NOT NULL DEFAULT 0', 'INT NOT NULL DEFAULT 0']
+];
+
+async function runMigrations(execFn, isMysql) {
+  for (const [table, column, mysqlType, pgType] of MIGRATION_COLUMNS) {
+    try {
+      if (isMysql) {
+        const rows = await execFn(
+          'SELECT COUNT(*) AS cnt FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+          [table, column]
+        );
+        if (parseInt(rows[0]?.cnt || '0', 10) === 0) {
+          await execFn(`ALTER TABLE ${table} ADD COLUMN ${column} ${mysqlType}`);
+        }
+      } else {
+        await execFn(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${column} ${pgType}`);
+      }
+    } catch (err) {
+      console.warn(`Migration ${table}.${column} skipped:`, err.message);
+    }
+  }
+  try {
+    await execFn('UPDATE app_settings SET cbe_account = ? WHERE cbe_account = ?', [DEFAULT_SETTINGS.cbe_account, OLD_DEFAULT_CBE_ACCOUNT]);
+    await execFn("UPDATE app_settings SET telegram_phone = ? WHERE telegram_phone IS NULL OR telegram_phone = ''", [DEFAULT_SETTINGS.telegram_phone]);
+    await execFn("UPDATE app_settings SET apk_url = ? WHERE apk_url IS NULL OR apk_url = ''", [DEFAULT_SETTINGS.apk_url]);
+    await execFn("UPDATE app_settings SET receiver_keywords = ? WHERE receiver_keywords IS NULL OR receiver_keywords = ''", [DEFAULT_SETTINGS.receiver_keywords]);
+  } catch (err) {
+    console.warn('Settings migration skipped:', err.message);
+  }
+}
+
+function migrateJsonStore() {
+  const s = ensureStoreLoaded();
+  let changed = false;
+  s.appSettings = s.appSettings || {};
+  if (s.appSettings.cbe_account === OLD_DEFAULT_CBE_ACCOUNT) { s.appSettings.cbe_account = DEFAULT_SETTINGS.cbe_account; changed = true; }
+  for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
+    if (s.appSettings[k] === undefined || s.appSettings[k] === null || s.appSettings[k] === '') {
+      if (s.appSettings[k] !== v) { s.appSettings[k] = v; changed = true; }
+    }
+  }
+  if (changed) saveStore();
+}
+
+function normalizeSettings(row) {
+  const out = { ...DEFAULT_SETTINGS, ...(row || {}) };
+  for (const k of Object.keys(DEFAULT_SETTINGS)) {
+    if (out[k] === null || out[k] === undefined) out[k] = DEFAULT_SETTINGS[k];
+  }
+  out.auto_approve_verified = Number(out.auto_approve_verified) ? 1 : 0;
+  out.auto_approve_matched = Number(out.auto_approve_matched) ? 1 : 0;
+  return out;
+}
+
+// Generic relational query helper (MySQL "?" placeholders, converted for PostgreSQL)
+async function rq(sql, params = []) {
+  if (dbMode === 'mysql') {
+    const [rows] = await mysqlPool.query(sql, params);
+    return rows;
+  }
+  let i = 0;
+  const pgSql = sql.replace(/\?/g, () => `$${++i}`);
+  const res = await pgPool.query(pgSql, params);
+  return res.rows;
+}
+
+function formatOrderRow(o) {
+  if (!o) return null;
+  return {
+    ...o,
+    total_amount: parseFloat(o.total_amount || 0),
+    ticket_numbers: safeJsonParse(o.ticket_numbers, []),
+    verification: o.verification && typeof o.verification === 'string' ? safeJsonParse(o.verification, null) : (o.verification || null)
+  };
+}
+
+// ─── Orders: receipt verification helpers ────────────────────────────────────
+async function getOrderById(orderId) {
+  await initPromise;
+  const oid = parseInt(orderId, 10);
+  if (isNaN(oid)) return null;
+  let order;
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    const rows = await rq('SELECT * FROM ticket_orders WHERE id = ? LIMIT 1', [oid]);
+    order = formatOrderRow(rows[0]);
+    if (!order) return null;
+    const users = await rq('SELECT id, username, email, phone_number, telegram_chat_id FROM users WHERE id = ? LIMIT 1', [order.user_id]);
+    const lots = await rq('SELECT id, title, ticket_price, status, draw_date FROM lotteries WHERE id = ? LIMIT 1', [order.lottery_id]);
+    order.user = users[0] || null;
+    order.lottery = lots[0] ? { ...lots[0], ticket_price: parseFloat(lots[0].ticket_price || 0) } : null;
+    return order;
+  }
+  const s = ensureStoreLoaded();
+  const o = s.ticketOrders.find(x => x.id === oid);
+  if (!o) return null;
+  order = formatOrderRow({ ...o });
+  const u = s.users.find(x => x.id === o.user_id);
+  const l = s.lotteries.find(x => x.id === o.lottery_id);
+  order.user = u ? { id: u.id, username: u.username, email: u.email, phone_number: u.phone_number, telegram_chat_id: u.telegram_chat_id || null } : null;
+  order.lottery = l ? { id: l.id, title: l.title, ticket_price: l.ticket_price, status: l.status, draw_date: l.draw_date } : null;
+  return order;
+}
+
+const ORDER_UPDATABLE = ['reference_number', 'proof_image', 'proof_hash', 'verification', 'source', 'telegram_chat_id', 'payment_method'];
+
+async function updateOrderFields(orderId, fields) {
+  await initPromise;
+  const oid = parseInt(orderId, 10);
+  const entries = Object.entries(fields || {}).filter(([k, v]) => ORDER_UPDATABLE.includes(k) && v !== undefined);
+  if (!entries.length) return getOrderById(oid);
+  const values = entries.map(([k, v]) => (k === 'verification' && v && typeof v !== 'string') ? JSON.stringify(v) : v);
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    await rq(`UPDATE ticket_orders SET ${entries.map(([k]) => `${k} = ?`).join(', ')} WHERE id = ?`, [...values, oid]);
+    return getOrderById(oid);
+  }
+  const s = ensureStoreLoaded();
+  const o = s.ticketOrders.find(x => x.id === oid);
+  if (!o) return null;
+  entries.forEach(([k, v]) => { o[k] = (k === 'verification' && typeof v === 'string') ? safeJsonParse(v, null) : v; });
+  saveStore();
+  return getOrderById(oid);
+}
+
+/** Other orders that already used this reference number or this exact receipt image. */
+async function findOrdersUsingProof({ reference, proofHash, excludeOrderId }) {
+  await initPromise;
+  const ref = (reference || '').toString().trim().toUpperCase();
+  const ex = parseInt(excludeOrderId || 0, 10) || 0;
+  if (!ref && !proofHash) return [];
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    const rows = await rq(
+      `SELECT id, status, reference_number, proof_hash, user_id FROM ticket_orders
+       WHERE id != ? AND status != 'rejected' AND status != 'cancelled'
+       AND ((? != '' AND UPPER(reference_number) = ?) OR (? != '' AND proof_hash = ?))`,
+      [ex, ref, ref, proofHash || '', proofHash || '']
+    );
+    return rows;
+  }
+  const s = ensureStoreLoaded();
+  return s.ticketOrders.filter(o => o.id !== ex && o.status !== 'rejected' && o.status !== 'cancelled' && (
+    (ref && String(o.reference_number || '').toUpperCase() === ref) || (proofHash && o.proof_hash === proofHash)
+  ));
+}
+
+async function findPendingOrderByReference(reference) {
+  await initPromise;
+  const ref = (reference || '').toString().trim().toUpperCase();
+  if (!ref) return null;
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    const rows = await rq("SELECT id FROM ticket_orders WHERE status = 'pending' AND UPPER(reference_number) = ? ORDER BY id DESC LIMIT 1", [ref]);
+    return rows[0] ? getOrderById(rows[0].id) : null;
+  }
+  const o = ensureStoreLoaded().ticketOrders.find(x => x.status === 'pending' && String(x.reference_number || '').toUpperCase() === ref);
+  return o ? getOrderById(o.id) : null;
+}
+
+async function findLatestPendingOrderForUser(userId) {
+  await initPromise;
+  const uid = parseInt(userId, 10);
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    const rows = await rq("SELECT id FROM ticket_orders WHERE status = 'pending' AND user_id = ? ORDER BY id DESC LIMIT 1", [uid]);
+    return rows[0] ? getOrderById(rows[0].id) : null;
+  }
+  const list = ensureStoreLoaded().ticketOrders.filter(x => x.status === 'pending' && x.user_id === uid).sort((a, b) => b.id - a.id);
+  return list[0] ? getOrderById(list[0].id) : null;
+}
+
+// ─── Users: Telegram linking ─────────────────────────────────────────────────
+function normalizePhone(p) {
+  const d = String(p || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('251')) return '0' + d.slice(3);
+  if (d.length === 9) return '0' + d;
+  return d;
+}
+
+async function findUserByTelegramChat(chatId) {
+  await initPromise;
+  const cid = String(chatId);
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    const rows = await rq('SELECT * FROM users WHERE telegram_chat_id = ? LIMIT 1', [cid]);
+    return stripPassword(rows[0]) || null;
+  }
+  return stripPassword(ensureStoreLoaded().users.find(u => String(u.telegram_chat_id || '') === cid)) || null;
+}
+
+async function findUserByPhone(phone) {
+  await initPromise;
+  const n = normalizePhone(phone);
+  if (!n) return null;
+  const users = (dbMode === 'mysql' || dbMode === 'postgres')
+    ? await rq('SELECT * FROM users')
+    : ensureStoreLoaded().users;
+  return stripPassword(users.find(u => normalizePhone(u.phone_number) === n)) || null;
+}
+
+async function setUserTelegramChat(userId, chatId) {
+  await initPromise;
+  const uid = parseInt(userId, 10);
+  if (dbMode === 'mysql' || dbMode === 'postgres') {
+    await rq('UPDATE users SET telegram_chat_id = ? WHERE id = ?', [String(chatId), uid]);
+    return findUserById(uid);
+  }
+  const s = ensureStoreLoaded();
+  const u = s.users.find(x => x.id === uid);
+  if (u) { u.telegram_chat_id = String(chatId); saveStore(); }
+  return stripPassword(u);
+}
+
+const initPromise = init();
+
 module.exports = {
   getDbInfo,
   getUsers,
@@ -1384,5 +1495,14 @@ module.exports = {
   getSettings,
   updateSettings,
   logActivity,
-  getActivityLogs
+  getActivityLogs,
+  getOrderById,
+  updateOrderFields,
+  findOrdersUsingProof,
+  findPendingOrderByReference,
+  findLatestPendingOrderForUser,
+  findUserByTelegramChat,
+  findUserByPhone,
+  setUserTelegramChat,
+  normalizePhone
 };

@@ -3,6 +3,7 @@ import { apiRequest } from '../services/api';
 import { getTranslation } from '../utils/translations';
 import { getMediaList, isVideoUrl } from '../utils/imageHelper';
 import { LotteryMediaDisplay } from './ComputerizedDrawGraphic';
+import HowToBuyCard from './HowToBuyCard';
 import TicketCheckoutModal from './TicketCheckoutModal';
 
 function formatDrawDate(iso) {
@@ -75,6 +76,29 @@ function DrawCountdown({ drawDate, status, compact = false, lang = 'en' }) {
       ))}
     </div>
   );
+}
+
+// Groups consecutive prizes with the same title (e.g. 6th–10th: M J Motor work car)
+function groupRewards(rewards) {
+  const groups = [];
+  (rewards || []).forEach((r, idx) => {
+    const rank = r.rank || idx + 1;
+    const last = groups[groups.length - 1];
+    if (last && last.title === r.title && last.reward_value === r.reward_value && last.to === rank - 1) {
+      last.to = rank;
+      last.ranks.push(rank);
+      last.tiers.push(r.tier);
+    } else {
+      groups.push({ ...r, from: rank, to: rank, ranks: [rank], tiers: [r.tier] });
+    }
+  });
+  return groups;
+}
+
+function groupLabel(g) {
+  if (g.from === g.to) return g.tier;
+  const ti = /ይ/.test(g.tier || '');
+  return ti ? `${g.from}ይ - ${g.to}ይ ሽልማት` : `${g.from} – ${g.to}`;
 }
 
 function getTierIcon(rank) {
@@ -390,37 +414,45 @@ export default function BuyTicketsPage({
                 </h3>
               </div>
               <div className="space-y-2.5">
-                {(detail.rewards || []).map((rew, idx) => {
-                  const winnerMatch = (detail.winners || []).find(w => w.rank === rew.rank || w.tier === rew.tier);
+                {groupRewards(detail.rewards).map((rew, idx) => {
+                  const winnerMatches = (detail.winners || []).filter(w => rew.ranks.includes(w.rank) || rew.tiers.includes(w.tier));
                   return (
                     <div
                       key={idx}
-                      className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+                      className={`p-3 rounded-2xl border flex items-center justify-between gap-3 ${
                         idx === 0
                           ? 'bg-gradient-to-r from-[#E0F2FE] to-[#F0F9FF] border-[#7DD3FC]'
                           : 'bg-[#F8FBFF] border-[#DBEAFE]'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          idx === 0 ? 'bg-[#0284C7] text-white' : 'bg-[#E0F2FE] text-[#0369A1]'
-                        }`}>
-                          <span className="material-symbols-outlined text-xl">{getTierIcon(rew.rank || idx + 1)}</span>
-                        </div>
+                        {rew.image ? (
+                          <img src={rew.image} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0 border border-[#BAE6FD]" />
+                        ) : (
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            idx === 0 ? 'bg-[#0284C7] text-white' : 'bg-[#E0F2FE] text-[#0369A1]'
+                          }`}>
+                            <span className="material-symbols-outlined text-xl">{getTierIcon(rew.rank || idx + 1)}</span>
+                          </div>
+                        )}
                         <div className="min-w-0">
                           <span className="text-[10px] font-black uppercase tracking-wider text-[#0284C7]">
-                            {rew.tier}
+                            {groupLabel(rew)}{rew.ranks.length > 1 ? ` · ×${rew.ranks.length}` : ''}
                           </span>
-                          <p className="text-sm font-extrabold text-[#0F172A] truncate">{rew.title}</p>
+                          <p className="text-sm font-extrabold text-[#0F172A] leading-snug">{rew.title}</p>
                         </div>
                       </div>
-                      <div className="text-right shrink-0">
-                        <p className="text-sm font-black text-[#0C4A6E]">{rew.reward_value}</p>
-                        {isCompleted && winnerMatch && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-mono font-black bg-[#059669] text-white px-2 py-0.5 rounded-md mt-1">
-                            <span className="material-symbols-outlined text-[11px]">confirmation_number</span>
-                            #{String(winnerMatch.ticket_number).padStart(3, '0')}
-                          </span>
+                      <div className="text-right shrink-0 max-w-[45%]">
+                        <p className="text-xs font-black text-[#0C4A6E]">{rew.reward_value}</p>
+                        {isCompleted && winnerMatches.length > 0 && (
+                          <div className="flex flex-wrap justify-end gap-1 mt-1">
+                            {winnerMatches.map(w => (
+                              <span key={w.rank} className="inline-flex items-center gap-1 text-[10px] font-mono font-black bg-[#059669] text-white px-2 py-0.5 rounded-md">
+                                <span className="material-symbols-outlined text-[11px]">confirmation_number</span>
+                                #{String(w.ticket_number).padStart(3, '0')}
+                              </span>
+                            ))}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -428,6 +460,7 @@ export default function BuyTicketsPage({
                 })}
               </div>
             </div>
+            <HowToBuyCard lang={lang} compact />
           </div>
         </div>
 
@@ -726,6 +759,8 @@ export default function BuyTicketsPage({
           </div>
         </div>
       </header>
+
+      <HowToBuyCard lang={lang} />
 
       {/* Filter Tabs (Status + Draw Categories: Home, Car, Cash Jackpot) */}
       <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">

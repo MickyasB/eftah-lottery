@@ -12,6 +12,7 @@
     "build:cpanel": "npm run build"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -19,7 +20,9 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.2.0",
     "mysql2": "^3.11.0",
-    "pg": "^8.13.1"
+    "pdf-parse": "1.1.1",
+    "pg": "^8.13.1",
+    "tesseract.js": "^5.1.1"
   },
   "engines": {
     "node": ">=18.0.0"

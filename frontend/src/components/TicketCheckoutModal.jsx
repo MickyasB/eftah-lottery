@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import MediaUpload from './MediaUpload';
 import { apiRequest } from '../services/api';
 import { getTranslation } from '../utils/translations';
+import { telegramLink } from './HowToBuyCard';
 
 function CopyButton({ text, label, copiedLabel }) {
   const [copied, setCopied] = useState(false);
@@ -39,6 +40,62 @@ function CopyButton({ text, label, copiedLabel }) {
   );
 }
 
+const VERDICT_STYLE = {
+  verified: ['vVerified', 'verified', 'text-[#15803D] bg-[#DCFCE7] border-[#86EFAC]'],
+  matched: ['vMatched', 'task_alt', 'text-[#15803D] bg-[#DCFCE7] border-[#86EFAC]'],
+  needs_review: ['vNeedsReview', 'hourglass_top', 'text-[#B45309] bg-[#FEF3C7] border-[#FCD34D]'],
+  mismatch: ['vMismatch', 'report', 'text-[#B91C1C] bg-red-50 border-red-200'],
+  duplicate: ['vDuplicate', 'content_copy', 'text-[#B91C1C] bg-red-50 border-red-200'],
+  unreadable: ['vUnreadable', 'image_not_supported', 'text-[#B45309] bg-[#FEF3C7] border-[#FCD34D]']
+};
+
+export function VerdictBadge({ verdict, t }) {
+  const v = VERDICT_STYLE[verdict] || VERDICT_STYLE.needs_review;
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-black ${v[2]}`}>
+      <span className="material-symbols-outlined text-[12px]">{v[1]}</span>
+      {t(v[0])}
+    </span>
+  );
+}
+
+function CheckoutResult({ result, t, lang, settings, onDone }) {
+  const order = result.order || {};
+  const verdict = result.verification?.verdict;
+  const approved = result.approved || order.status === 'approved';
+  const problem = result.rejected || ['mismatch', 'duplicate', 'unreadable'].includes(verdict);
+  const reply = result.reply ? (lang === 'en' ? result.reply.en : result.reply.ti) : null;
+  return (
+    <div className="p-6 flex flex-col items-center text-center gap-4 overflow-y-auto">
+      <div className={`w-16 h-16 rounded-full flex items-center justify-center ${approved ? 'bg-[#DCFCE7] text-[#15803D]' : problem ? 'bg-red-50 text-red-600' : 'bg-[#E0F2FE] text-[#0284C7]'}`}>
+        <span className="material-symbols-outlined text-4xl">{approved ? 'verified' : problem ? 'error' : 'schedule'}</span>
+      </div>
+      <h3 className="text-xl font-black text-[#0F172A]">
+        {approved ? t('resultApproved') : problem ? t('resultProblem') : t('resultPending')}
+      </h3>
+      {verdict && <VerdictBadge verdict={verdict} t={t} />}
+      {reply && <p className="text-sm text-[#334155] whitespace-pre-line leading-relaxed">{reply}</p>}
+      <div className="flex flex-wrap justify-center gap-1.5">
+        {(order.ticket_numbers || []).map(num => (
+          <span key={num} className={`px-2.5 py-1 rounded-lg font-mono font-extrabold text-sm border ${approved ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#15803D]' : 'bg-white border-[#7DD3FC] text-[#0369A1]'}`}>
+            #{String(num).padStart(3, '0')}
+          </span>
+        ))}
+      </div>
+      {!approved && (
+        <a href={telegramLink(settings)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#229ED9] text-white text-xs font-black">
+          <span className="material-symbols-outlined text-base">send</span>
+          {t('openTelegram')} · {settings.telegram_phone || '0964242412'}
+        </a>
+      )}
+      <p className="text-base font-black text-[#0284C7]">{t('goodLuck')}</p>
+      <button type="button" onClick={onDone} className="w-full py-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-black rounded-xl text-sm">
+        {t('doneBtn')}
+      </button>
+    </div>
+  );
+}
+
 export default function TicketCheckoutModal({
   isOpen,
   onClose,
@@ -49,17 +106,20 @@ export default function TicketCheckoutModal({
   onSuccess
 }) {
   const t = (key) => getTranslation(lang, key);
-  const [paymentMethod, setPaymentMethod] = useState('telebirr');
+  const [paymentMethod, setPaymentMethod] = useState('cbe');
   const [refNumber, setRefNumber] = useState('');
   const [proofUrls, setProofUrls] = useState([]);
   const [settings, setSettings] = useState({
-    cbe_account: '1000324769769',
+    cbe_account: '1000823098597',
     cbe_holder: 'ኪሮስ ሀይለስላሴ',
     telebirr_number: '0964242412',
-    telebirr_holder: 'ኪሮስ ሀይለስላሴ'
+    telebirr_holder: 'ኪሮስ ሀይለስላሴ',
+    telegram_phone: '0964242412',
+    telegram_bot_username: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -79,8 +139,8 @@ export default function TicketCheckoutModal({
       setError('Please sign in first.');
       return;
     }
-    if (!refNumber.trim()) {
-      setError('Please enter your Telebirr or CBE transaction reference number.');
+    if (!refNumber.trim() && !proofUrls[0]) {
+      setError(t('refOrReceiptHint'));
       return;
     }
 
@@ -98,8 +158,7 @@ export default function TicketCheckoutModal({
       });
       setRefNumber('');
       setProofUrls([]);
-      if (onSuccess) onSuccess(res);
-      onClose();
+      setResult(res);
     } catch (err) {
       setError(err.message || 'Could not submit ticket order.');
     } finally {
@@ -130,7 +189,15 @@ export default function TicketCheckoutModal({
           </button>
         </div>
 
-        {/* Scrollable Body */}
+        {result ? (
+          <CheckoutResult result={result} t={t} lang={lang} settings={settings} onDone={() => {
+            const r = result;
+            setResult(null);
+            if (onSuccess) onSuccess(r);
+            onClose();
+          }} />
+        ) : (
+        /* Scrollable Body */
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto">
           {/* Summary Box */}
           <div className="bg-[#F0F7FF] border border-[#BAE6FD] rounded-2xl p-4 flex flex-col gap-2">
@@ -222,12 +289,18 @@ export default function TicketCheckoutModal({
             </div>
           )}
 
+          <p className="text-[11px] font-semibold text-[#475569] -mb-2">{t('refOrReceiptHint')}</p>
+          <MediaUpload
+            label={t('uploadReceiptLabel')}
+            maxFiles={1}
+            onUploadComplete={setProofUrls}
+          />
+
           {/* Reference Number */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-[#0F172A]">{t('txRefLabel')} *</label>
+            <label className="text-xs font-bold text-[#0F172A]">{t('txRefOptionalLabel')}</label>
             <input
               type="text"
-              required
               value={refNumber}
               onChange={e => setRefNumber(e.target.value)}
               placeholder={t('txRefPlaceholder')}
@@ -236,12 +309,6 @@ export default function TicketCheckoutModal({
           </div>
 
           {/* Optional Receipt Upload */}
-          <MediaUpload
-            label={t('uploadProofLabel')}
-            maxFiles={1}
-            onUploadComplete={setProofUrls}
-          />
-
           <button
             type="submit"
             disabled={loading}
@@ -252,7 +319,18 @@ export default function TicketCheckoutModal({
               : <span className="material-symbols-outlined text-base">verified</span>}
             {loading ? t('submittingLabel') : t('submitOrderBtn')}
           </button>
+
+          <a
+            href={telegramLink(settings)}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full py-2.5 bg-[#229ED9] hover:bg-[#1B8BC0] text-white font-bold rounded-xl flex items-center justify-center gap-2 text-xs"
+          >
+            <span className="material-symbols-outlined text-base">send</span>
+            {t('openTelegram')} · {settings.telegram_phone || '0964242412'}
+          </a>
         </form>
+        )}
       </div>
     </div>
   );
