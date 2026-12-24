@@ -1,0 +1,66 @@
+name: Android APK
+
+# Builds the ኤፍታህ Android app and publishes the APK as a GitHub release.
+# Run it from the Actions tab ("Run workflow") and give the address of the live server,
+# or set the repository variable APK_API_URL and push to the apk-build branch.
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Address of the live Eftah server (e.g. https://eftah.example.com)'
+        required: true
+  push:
+    branches: [apk-build]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ github.event.inputs.api_url || vars.APK_API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build web app
+        working-directory: frontend
+        run: |
+          npm ci
+          echo "Server address: ${API_URL:-'(not set: app will ask for nothing and use the built-in default)'}"
+          VITE_API_URL="$API_URL" npx vite build
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: frontend/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/eftah-online-etsa.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eftah-online-etsa-apk
+          path: out/eftah-online-etsa.apk
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-${{ github.run_number }}"
+          gh release create "$TAG" out/eftah-online-etsa.apk \
+            --target "${{ github.sha }}" \
+            --title "Eftah app (build ${{ github.run_number }})" \
+            --notes "Android app built from ${{ github.sha }}. Server: ${API_URL:-default}"
