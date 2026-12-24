@@ -26,10 +26,11 @@ jobs:
       - name: Check the server answers
         continue-on-error: true
         run: |
+          set +e
           for u in "$API_URL/api/health" "http://91.204.209.21/api/health" "https://91.204.209.21/api/health" "http://91.204.209.21:5000/api/health" "http://91.204.209.21/"; do
             echo "== $u"
             curl -sk -m 15 -o /tmp/r.txt -w "HTTP %{http_code}  %{content_type}\n" "$u" || echo "no answer"
-            head -c 300 /tmp/r.txt; echo
+            head -c 300 /tmp/r.txt 2>/dev/null; echo; rm -f /tmp/r.txt
           done
 
       - uses: actions/setup-node@v4
